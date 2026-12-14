@@ -15,7 +15,7 @@ import {
   type ChatMessage,
   type ReplySource,
 } from "@/lib/tutor-engine";
-import { askGemini, askProxy } from "@/lib/tutor-remote";
+import { askGemini, askOpenRouter, askProxy } from "@/lib/tutor-remote";
 
 const DESCRIPTION =
   "Talk through any multimedia design principle with a customisable tutor: real examples, common pitfalls, quick exercises and exam summaries.";
@@ -110,7 +110,9 @@ function TutorPage() {
         reply =
           activeMode === "proxy"
             ? await askProxy(settings.proxyUrl, input)
-            : await askGemini(sessionKey, settings.geminiModel, input);
+            : activeMode === "openrouter"
+              ? await askOpenRouter(sessionKey, settings.openrouterModel, input)
+              : await askGemini(sessionKey, settings.geminiModel, input);
         source = activeMode;
       } catch (error) {
         console.error("Tutor connection failed", error);

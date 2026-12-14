@@ -25,7 +25,13 @@ export function SettingsDialog() {
   const set = (patch: Partial<StudioSettings>) => setDraft((d) => ({ ...d, ...patch }));
   const save = () => {
     saveSettings(
-      { ...draft, proxyUrl: draft.proxyUrl.trim(), ttsEndpoint: draft.ttsEndpoint.trim(), geminiModel: draft.geminiModel.trim() || DEFAULT_SETTINGS.geminiModel },
+      {
+        ...draft,
+        proxyUrl: draft.proxyUrl.trim(),
+        ttsEndpoint: draft.ttsEndpoint.trim(),
+        geminiModel: draft.geminiModel.trim() || DEFAULT_SETTINGS.geminiModel,
+        openrouterModel: draft.openrouterModel.trim() || DEFAULT_SETTINGS.openrouterModel,
+      },
       key.trim(),
     );
     setSettingsOpen(false);
@@ -71,18 +77,32 @@ export function SettingsDialog() {
           <section className="space-y-2 border-t pt-5">
             <h3 className="text-lg">2. Temporary session key</h3>
             <p className="text-sm text-muted-foreground">
-              For testing on your own computer only. A Gemini API key entered here stays in this browser tab and is
-              forgotten when the tab closes. It is never saved into the app.
+              For testing on your own computer only. An API key entered here stays in this browser tab and is forgotten
+              when the tab closes. It is never saved into the app.
             </p>
+            <label className="block text-sm font-medium" htmlFor="session-provider">
+              Provider
+            </label>
+            <select
+              id="session-provider"
+              className={field}
+              value={draft.sessionProvider}
+              onChange={(e) => set({ sessionProvider: e.target.value === "openrouter" ? "openrouter" : "gemini" })}
+            >
+              <option value="gemini">Google Gemini</option>
+              <option value="openrouter">OpenRouter</option>
+            </select>
             <label className="block text-sm font-medium" htmlFor="session-key">
-              Gemini API key
+              {draft.sessionProvider === "openrouter" ? "OpenRouter API key" : "Gemini API key"}
             </label>
             <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
               <input
                 id="session-key"
                 type="password"
                 autoComplete="off"
-                placeholder="Paste a key for this session"
+                placeholder={
+                  draft.sessionProvider === "openrouter" ? "Paste sk-or-... key for this session" : "Paste a key for this session"
+                }
                 className={field}
                 value={key}
                 onChange={(e) => setKey(e.target.value)}
@@ -91,15 +111,32 @@ export function SettingsDialog() {
                 Clear key
               </Button>
             </div>
-            <label className="block text-sm font-medium" htmlFor="gemini-model">
-              Gemini model
-            </label>
-            <input
-              id="gemini-model"
-              className={field}
-              value={draft.geminiModel}
-              onChange={(e) => set({ geminiModel: e.target.value })}
-            />
+            {draft.sessionProvider === "openrouter" ? (
+              <>
+                <label className="block text-sm font-medium" htmlFor="openrouter-model">
+                  OpenRouter model
+                </label>
+                <input
+                  id="openrouter-model"
+                  placeholder="openai/gpt-4o-mini"
+                  className={field}
+                  value={draft.openrouterModel}
+                  onChange={(e) => set({ openrouterModel: e.target.value })}
+                />
+              </>
+            ) : (
+              <>
+                <label className="block text-sm font-medium" htmlFor="gemini-model">
+                  Gemini model
+                </label>
+                <input
+                  id="gemini-model"
+                  className={field}
+                  value={draft.geminiModel}
+                  onChange={(e) => set({ geminiModel: e.target.value })}
+                />
+              </>
+            )}
           </section>
 
           <section className="space-y-3 border-t pt-5">

@@ -32,6 +32,19 @@ export const GeminiReply = z.object({
 });
 
 export const GEMINI_BASE = "https://generativelanguage.googleapis.com/v1beta/models";
+export const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
+
+const OpenRouterReply = z.object({
+  choices: z
+    .array(
+      z.object({
+        message: z.object({
+          content: z.string().nullable().optional(),
+        }),
+      }),
+    )
+    .min(1),
+});
 
 /** POSTs the conversation to the owner's backend proxy, which holds the real key. */
 export async function askProxy(url: string, input: RemoteInput): Promise<string> {
@@ -67,5 +80,32 @@ export async function askGemini(apiKey: string, model: string, input: RemoteInpu
     .join("")
     .trim();
   if (!reply) throw new Error("Gemini returned no reply text");
+  return reply;
+}
+
+/** Calls OpenRouter chat completions directly with a key that lives only in this browser tab. */
+export async function askOpenRouter(apiKey: string, model: string, input: RemoteInput): Promise<string> {
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    Authorization: `Bearer ${apiKey}`,
+    "X-OpenRouter-Title": "Multimedia Design Studio",
+  };
+  if (typeof window !== "undefined") headers["HTTP-Referer"] = window.location.origin;
+
+  const res = await fetch(OPENROUTER_URL, {
+    method: "POST",
+    headers,
+    body: JSON.stringify({
+      model,
+      messages: [
+        { role: "system", content: input.system },
+        ...input.messages.map((m) => ({ role: m.role, content: m.content })),
+      ],
+    }),
+  });
+  if (!res.ok) throw new Error(`OpenRouter responded ${res.status}`);
+  const data = OpenRouterReply.parse(await res.json());
+  const reply = (data.choices[0]?.message.content ?? "").trim();
+  if (!reply) throw new Error("OpenRouter returned no reply text");
   return reply;
 }

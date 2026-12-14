@@ -27,7 +27,9 @@ import { toSpeech, type ChatMessage, type ReplySource } from "./tutor-engine";
 
 const SettingsSchema = z.object({
   proxyUrl: z.string().catch(""),
-  geminiModel: z.string().min(1).catch("gemini-2.5-flash"),
+  sessionProvider: z.enum(["gemini", "openrouter"]).catch("gemini"),
+  geminiModel: z.string().min(1).catch("gemini-3.8-flash"),
+  openrouterModel: z.string().min(1).catch("openai/gpt-4o-mini"),
   cloudTts: z.boolean().catch(false),
   ttsVoice: z.string().min(1).catch("Kore"),
   ttsEndpoint: z.string().catch(""),
@@ -36,7 +38,9 @@ export type StudioSettings = z.infer<typeof SettingsSchema>;
 
 export const DEFAULT_SETTINGS: StudioSettings = {
   proxyUrl: "",
-  geminiModel: "gemini-2.5-flash",
+  sessionProvider: "gemini",
+  geminiModel: "gemini-3.8-flash",
+  openrouterModel: "openai/gpt-4o-mini",
   cloudTts: false,
   ttsVoice: "Kore",
   ttsEndpoint: "",
@@ -221,7 +225,7 @@ export function StudioProvider({ children }: { children: ReactNode }) {
       };
 
       const s = settingsRef.current;
-      if (s.cloudTts && (s.ttsEndpoint || keyRef.current)) {
+      if (s.cloudTts && (s.ttsEndpoint || (s.sessionProvider === "gemini" && keyRef.current))) {
         setSpeaking(true);
         playCloudSpeech(spoken, { endpoint: s.ttsEndpoint, apiKey: keyRef.current, voice: s.ttsVoice })
           .then((handle) => {
@@ -268,7 +272,7 @@ export function StudioProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  const activeMode: ReplySource = settings.proxyUrl ? "proxy" : sessionKey ? "gemini" : "builtin";
+  const activeMode: ReplySource = settings.proxyUrl ? "proxy" : sessionKey ? settings.sessionProvider : "builtin";
 
   const value = useMemo<Studio>(
     () => ({

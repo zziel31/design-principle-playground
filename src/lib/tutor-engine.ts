@@ -1,7 +1,7 @@
 import type { TeachingStyle } from "./avatar";
 import { PRINCIPLES, findPrinciple, type Principle } from "./curriculum";
 
-export type ReplySource = "builtin" | "proxy" | "gemini";
+export type ReplySource = "builtin" | "proxy" | "gemini" | "openrouter";
 export type ChatTurn = { role: "user" | "assistant"; content: string };
 export type ChatMessage = ChatTurn & { id: string; source?: ReplySource; note?: string };
 
@@ -9,6 +9,7 @@ export const SOURCE_LABEL: Record<ReplySource, string> = {
   builtin: "Built-in curriculum assistant",
   proxy: "Backend proxy",
   gemini: "Session Gemini API",
+  openrouter: "Session OpenRouter API",
 };
 
 export type Intent =

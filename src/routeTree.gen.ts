@@ -10,33 +10,73 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as StudioRouteImport } from './routes/_studio'
+import { Route as StudioModulesRouteImport } from './routes/_studio/modules'
+import { Route as StudioQuizRouteImport } from './routes/_studio/quiz'
+import { Route as StudioTutorRouteImport } from './routes/_studio/tutor'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const StudioRoute = StudioRouteImport.update({
+  id: '/_studio',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StudioModulesRoute = StudioModulesRouteImport.update({
+  id: '/modules',
+  path: '/modules',
+  getParentRoute: () => StudioRoute,
+} as any)
+const StudioQuizRoute = StudioQuizRouteImport.update({
+  id: '/quiz',
+  path: '/quiz',
+  getParentRoute: () => StudioRoute,
+} as any)
+const StudioTutorRoute = StudioTutorRouteImport.update({
+  id: '/tutor',
+  path: '/tutor',
+  getParentRoute: () => StudioRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/modules': typeof StudioModulesRoute
+  '/quiz': typeof StudioQuizRoute
+  '/tutor': typeof StudioTutorRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/modules': typeof StudioModulesRoute
+  '/quiz': typeof StudioQuizRoute
+  '/tutor': typeof StudioTutorRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_studio': typeof StudioRouteWithChildren
+  '/_studio/modules': typeof StudioModulesRoute
+  '/_studio/quiz': typeof StudioQuizRoute
+  '/_studio/tutor': typeof StudioTutorRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths: '/' | '/modules' | '/quiz' | '/tutor'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to: '/' | '/modules' | '/quiz' | '/tutor'
+  id:
+    | '__root__'
+    | '/'
+    | '/_studio'
+    | '/_studio/modules'
+    | '/_studio/quiz'
+    | '/_studio/tutor'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  StudioRoute: typeof StudioRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +88,55 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_studio': {
+      id: '/_studio'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof StudioRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_studio/modules': {
+      id: '/_studio/modules'
+      path: '/modules'
+      fullPath: '/modules'
+      preLoaderRoute: typeof StudioModulesRouteImport
+      parentRoute: typeof StudioRoute
+    }
+    '/_studio/quiz': {
+      id: '/_studio/quiz'
+      path: '/quiz'
+      fullPath: '/quiz'
+      preLoaderRoute: typeof StudioQuizRouteImport
+      parentRoute: typeof StudioRoute
+    }
+    '/_studio/tutor': {
+      id: '/_studio/tutor'
+      path: '/tutor'
+      fullPath: '/tutor'
+      preLoaderRoute: typeof StudioTutorRouteImport
+      parentRoute: typeof StudioRoute
+    }
   }
 }
 
+interface StudioRouteChildren {
+  StudioModulesRoute: typeof StudioModulesRoute
+  StudioQuizRoute: typeof StudioQuizRoute
+  StudioTutorRoute: typeof StudioTutorRoute
+}
+
+const StudioRouteChildren: StudioRouteChildren = {
+  StudioModulesRoute: StudioModulesRoute,
+  StudioQuizRoute: StudioQuizRoute,
+  StudioTutorRoute: StudioTutorRoute,
+}
+
+const StudioRouteWithChildren =
+  StudioRoute._addFileChildren(StudioRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  StudioRoute: StudioRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

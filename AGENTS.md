@@ -28,3 +28,11 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- Tutor replies and speech resolve in the browser in this order: user-configured backend proxy, session-only key (sessionStorage), built-in engine (`src/lib/tutor-engine.ts`). Why: the app must work with no key and never ship a secret in source.
+- Curriculum and quiz content are data in `src/lib/curriculum.ts` and `src/lib/quiz.ts`; pages and the built-in tutor both read them. Why: one source of truth for the principles.
+- Shared tutor state (avatar config, status, speech, chat, settings) lives in `StudioProvider` (`src/lib/studio.tsx`), mounted in `__root.tsx`. Why: the avatar persists and reacts across pages.
+- Study pages live under the pathless layout `src/routes/_studio.tsx`, which renders the avatar panel; the Overview stays outside it. Why: Overview is full-width without the avatar.
+- The avatar is layered inline SVG (`src/components/tutor-avatar.tsx`) driven by `--ax/--ay` CSS variables; presets are data in `src/lib/avatar.ts`. Why: no image assets, easy to add characters.
